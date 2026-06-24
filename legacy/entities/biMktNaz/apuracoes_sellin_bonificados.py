@@ -1,0 +1,31 @@
+from legacy.entities.queryable import Queryable
+from legacy.factories.database_factory import Database, Database
+
+class ApuracoesSellinBonificados(Queryable):
+    def __init__(self, params):
+        self.params = params
+        self.fromDB = Database.PBSNAZARIADADOS
+        self.toDB = Database.BIMKTNAZ
+        self.name = 'apuracoes_sellin_bonificados'
+        self.columns = [
+            "apuracao_sellin_bonificado",
+            "formulario_origem",
+            "tab_master_origem",
+            "reg_master_origem",
+            "reg_log_inclusao",
+            "data_hora",
+            "usuario_logado",
+            "empresa",
+            "entidade_filtro",
+            "processar",
+            "finalizar",
+            "movimento",
+            "movimento_ini",
+            "movimento_fim",
+            "gerar_parcelas",
+            "data_limite_fechamento",
+            "status_controladoria",
+            "observacao_aprovacao",
+            "registro_aprovacao",
+            "data_hora_aprovacao",
+        ]

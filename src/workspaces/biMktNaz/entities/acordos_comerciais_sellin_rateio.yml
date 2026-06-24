@@ -1,0 +1,19 @@
+$schema: ../../../../schemas/entity.json
+name: acordos_comerciais_sellin_rateio
+target_table: acordos_comerciais_sellin_rateio
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_acordos_comerciais_sellin_rateio.sql
+columns:
+  - sellin_rateio
+  - formulario_origem
+  - tab_master_origem
+  - reg_master_origem
+  - reg_log_inclusao
+  - acordo_comercial
+  - conta_contabil
+  - percentual
+  - principal
+  - objeto_controle
+  - prioridade_desconto_adicional

@@ -13,8 +13,32 @@ class EntityRegistry:
             return factory(params)
         if queryName in EntityRegistry._entities:
             return EntityRegistry._entities[queryName](params)
+        legacy_entity = EntityRegistry._try_legacy(queryName, params)
+        if legacy_entity is not None:
+            logger.warning(f"[FALLBACK] usando legacy para '{queryName}'")
+            return legacy_entity
         logger.error(f"{queryName} - Entidade não encontrada!")
         raise ValueError(f"{queryName} - Entidade não encontrada!")
+
+    @staticmethod
+    def _try_legacy(queryName: str, params: dict):
+        """Try to resolve via legacy QueryableFactory. Returns instance or None.
+        Legacy registry has mixed keys (some prefixed 'biMktNaz/x', some bare 'x'),
+        so try full key first, then stripped key.
+        """
+        try:
+            from legacy.factories.queryable_factory import QueryableFactory
+        except ImportError:
+            return None
+        candidates = [queryName]
+        if "/" in queryName:
+            candidates.append(queryName.split("/", 1)[1])
+        for key in candidates:
+            try:
+                return QueryableFactory.getInstance(key, params)
+            except (KeyError, ValueError):
+                continue
+        return None
 
     @classmethod
     def valid_tables(cls) -> set:

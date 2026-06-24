@@ -7,6 +7,8 @@ from src.processes.params import MonthlyParams
 from src.processes.retry import connect_with_retry
 from src.core.entity import Entity, filter_columns
 from src.core.settings import BATCH_SIZE
+from src.core.reader import read_arrow, arrow_batches, arrow_to_rows
+from src.core.writer import write_arrow, _sanitize_arrow
 from src.core.logger.logging import logger as _default_logger
 
 
@@ -56,30 +58,37 @@ class Monthly(Process):
 
             currentQuery = originalQuery.replace('REPLACE_START_DATE', str(currentMonth)).replace('REPLACE_END_DATE', str(nextMonth))
 
-            fromCursor = connection.cursor()
-            fromCursor.execute(currentQuery)
-
             totalRows = 0
             self._logger.debug(f"{table.name} - Inserindo linhas na tabela no mes {currentMonth.strftime('%Y-%m')}...")
             start_time = time.time()
-            while True:
-                rows = fromCursor.fetchmany(BATCH_SIZE)
-                if not rows:
-                    break
 
-                self.insertedRows += len(rows)
-                totalRows += len(rows)
-                table.insert(rows)
-
-            connection.commit()
+            arrow_table = read_arrow(table.fromDriver, currentQuery, table.columns)
+            if arrow_table is not None:
+                connection.close()
+                for chunk in arrow_batches(arrow_table, BATCH_SIZE):
+                    if not write_arrow(table.toDriver, table.name, table.columns, chunk):
+                        table.insert(list(arrow_to_rows(_sanitize_arrow(chunk))))
+                    count = len(chunk)
+                    self.insertedRows += count
+                    totalRows += count
+            else:
+                fromCursor = connection.cursor()
+                fromCursor.execute(currentQuery)
+                while True:
+                    rows = fromCursor.fetchmany(BATCH_SIZE)
+                    if not rows:
+                        break
+                    self.insertedRows += len(rows)
+                    totalRows += len(rows)
+                    table.insert(rows)
+                connection.commit()
+                fromCursor.close()
+                connection.close()
 
             self._logger.info(f"{table.name} - Numero de linhas inseridas na tabela no mes {currentMonth.strftime('%Y-%m')}: {str(totalRows)}")
             totalTime = time.time() - start_time
             rowsPerSecond = totalRows / totalTime if totalTime > 0 else 0
             self._logger.debug(f"{table.name} - Itens inseridos por segundo: {rowsPerSecond:.2f}")
-
-            fromCursor.close()
-            connection.close()
         except Exception as e:
             self._logger.debug(e)
 
@@ -91,21 +100,28 @@ class Monthly(Process):
         if connection is None:
             return
 
-        fromCursor = connection.cursor()
-        fromCursor.execute(query)
-
         start_time = time.time()
-        while True:
-            rows = fromCursor.fetchmany(BATCH_SIZE)
-            if not rows:
-                break
-            rows = filter_columns(table.columns, rows, fromCursor.description)
-            self.insertedRows += len(rows)
-            table.insert(rows)
 
-        connection.commit()
-        fromCursor.close()
-        connection.close()
+        arrow_table = read_arrow(table.fromDriver, query, table.columns)
+        if arrow_table is not None:
+            connection.close()
+            for chunk in arrow_batches(arrow_table, BATCH_SIZE):
+                if not write_arrow(table.toDriver, table.name, table.columns, chunk):
+                    table.insert(list(arrow_to_rows(_sanitize_arrow(chunk))))
+                self.insertedRows += len(chunk)
+        else:
+            fromCursor = connection.cursor()
+            fromCursor.execute(query)
+            while True:
+                rows = fromCursor.fetchmany(BATCH_SIZE)
+                if not rows:
+                    break
+                rows = filter_columns(table.columns, rows, fromCursor.description)
+                self.insertedRows += len(rows)
+                table.insert(rows)
+            connection.commit()
+            fromCursor.close()
+            connection.close()
 
         totalTime = time.time() - start_time
         self._logger.info(f"{table.name} - Full load finalizado: {self.insertedRows} linhas em {totalTime:.2f}s")

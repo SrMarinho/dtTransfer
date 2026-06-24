@@ -7,6 +7,8 @@ from src.processes.params import IncrementalParams
 from src.processes.retry import connect_with_retry
 from src.core.entity import Entity, filter_columns
 from src.core.settings import BATCH_SIZE, THREADS_NUM
+from src.core.reader import read_arrow, arrow_batches, arrow_to_rows, advance_to_resultset
+from src.core.writer import write_arrow, _sanitize_arrow
 from src.core.logger.logging import logger as _default_logger
 
 
@@ -51,24 +53,36 @@ class Incremental(Process):
 
             currentQuery = originalQuery.replace('REPLACE_START_DATE', str(currentDay)).replace('REPLACE_END_DATE', str(nextDay))
 
-            fromCursor = connection.cursor()
-            fromCursor.execute(currentQuery)
-
             totalRows = 0
             self._logger.debug(f"{table.name} - Inserindo linhas na tabela no dia {currentDay}...")
             start_time = time.time()
-            while True:
-                rows = fromCursor.fetchmany(BATCH_SIZE)
-                if not rows:
-                    break
 
-                rows = filter_columns(table.columns, rows, fromCursor.description)
-                with self.lock:
-                    self.insertedRows += len(rows)
-                totalRows += len(rows)
-                table.insert(rows)
-
-            connection.commit()
+            arrow_table = read_arrow(table.fromDriver, currentQuery, table.columns)
+            if arrow_table is not None:
+                connection.close()
+                for chunk in arrow_batches(arrow_table, BATCH_SIZE):
+                    if not write_arrow(table.toDriver, table.name, table.columns, chunk):
+                        table.insert(list(arrow_to_rows(_sanitize_arrow(chunk))))
+                    count = len(chunk)
+                    with self.lock:
+                        self.insertedRows += count
+                    totalRows += count
+            else:
+                fromCursor = connection.cursor()
+                fromCursor.execute(currentQuery)
+                advance_to_resultset(fromCursor)
+                while True:
+                    rows = fromCursor.fetchmany(BATCH_SIZE)
+                    if not rows:
+                        break
+                    rows = filter_columns(table.columns, rows, fromCursor.description)
+                    with self.lock:
+                        self.insertedRows += len(rows)
+                    totalRows += len(rows)
+                    table.insert(rows)
+                fromCursor.close()
+                connection.commit()
+                connection.close()
 
             self._logger.info(f"{table.name} - Numero de linhas inseridas na tabela no dia {currentDay}: {str(totalRows)}")
             totalTime = time.time() - start_time
@@ -76,9 +90,6 @@ class Incremental(Process):
                 self._logger.debug(f"{table.name} - Itens inseridos por segundo: 0")
             else:
                 self._logger.debug(f"{table.name} - Itens inseridos por segundo: {(totalRows / totalTime):.2f}")
-
-            fromCursor.close()
-            connection.close()
         except Exception as e:
             self._logger.error(f"{table.name} - {str(e)}")
 
@@ -90,21 +101,29 @@ class Incremental(Process):
         if connection is None:
             return
 
-        fromCursor = connection.cursor()
-        fromCursor.execute(query)
-
         start_time = time.time()
-        while True:
-            rows = fromCursor.fetchmany(BATCH_SIZE)
-            if not rows:
-                break
-            rows = filter_columns(table.columns, rows, fromCursor.description)
-            self.insertedRows += len(rows)
-            table.insert(rows)
 
-        connection.commit()
-        fromCursor.close()
-        connection.close()
+        arrow_table = read_arrow(table.fromDriver, query, table.columns)
+        if arrow_table is not None:
+            connection.close()
+            for chunk in arrow_batches(arrow_table, BATCH_SIZE):
+                if not write_arrow(table.toDriver, table.name, table.columns, chunk):
+                    table.insert(list(arrow_to_rows(_sanitize_arrow(chunk))))
+                self.insertedRows += len(chunk)
+        else:
+            fromCursor = connection.cursor()
+            fromCursor.execute(query)
+            advance_to_resultset(fromCursor)
+            while True:
+                rows = fromCursor.fetchmany(BATCH_SIZE)
+                if not rows:
+                    break
+                rows = filter_columns(table.columns, rows, fromCursor.description)
+                self.insertedRows += len(rows)
+                table.insert(rows)
+            connection.commit()
+            fromCursor.close()
+            connection.close()
 
         totalTime = time.time() - start_time
         self._logger.info(f"{table.name} - Full load finalizado: {self.insertedRows} linhas em {totalTime:.2f}s")
@@ -114,6 +133,15 @@ class Incremental(Process):
         p = self.params
 
         self._logger.info(f"{table.name} - Processo iniciado!")
+
+        if not p.full and not table.incremental_column:
+            msg = (
+                f"{table.name} - incremental sem incremental_column: "
+                f"deleteDay seria no-op e reinseriria a tabela inteira. "
+                f"Use 'load full --truncate' ou defina incremental_column."
+            )
+            self._logger.error(msg)
+            raise ValueError(msg)
 
         originalQuery = table.getQuery()
 

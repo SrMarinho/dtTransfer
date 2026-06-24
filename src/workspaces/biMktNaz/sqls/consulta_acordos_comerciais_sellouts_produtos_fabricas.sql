@@ -1,0 +1,12 @@
+select
+    acordo_comercial_sellout_produto_fabrica
+    ,formulario_origem
+    ,tab_master_origem
+    ,reg_master_origem
+    ,reg_log_inclusao
+    ,acordo_comercial
+    ,empresa
+    ,produto
+    ,valor_unitario
+from
+    acordos_comerciais_sellouts_produtos_fabricas

@@ -1,36 +1,34 @@
-# Example Workspace
+# Workspace exemplo
 
-A sample YAML workspace to demonstrate the workspace structure. Use it as a starting point for your own.
+Template de workspace YAML. Use como base pra criar seus próprios.
 
-## Structure
+## Estrutura
 
 ```
 example/
   workspace.yml          # metadata, sources, target
   entities/
-    sample.yml           # one entity per file
+    sample.yml           # 1 entidade por arquivo
   sqls/
-    sample.sql           # extraction query from source
+    sample.sql           # query de extração da source
   migrations/
-    env.py               # alembic env (generic, can be reused)
-    script.py.mako       # migration template
+    env.py               # alembic env (genérico, pode reusar)
+    script.py.mako       # template de migration
     versions/
-      0001_initial.py    # versioned migrations
+      0001_initial.py    # migrations versionadas
 ```
 
-## Environment Variables
+## Variáveis de ambiente
 
 ```
 DB_EXAMPLE_SQLITE_DATABASE=/tmp/example.db
 DB_EXAMPLE_SOURCE_SQLITE_DATABASE=/tmp/example_source.db
 ```
 
-## Commands
+## Comandos
 
-```bash
-python run.py workspace list
-python run.py entity list
+```
+python run.py list-workspaces list-workspaces
 python run.py migrate upgrade --workspace example
 python run.py migrate status --workspace example
-python run.py load full --table example/sample
 ```

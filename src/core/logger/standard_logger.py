@@ -1,5 +1,4 @@
 from src.core.logger.logger_interface import ILogger
-from src.core.logger.telegram_handler import TelegramHandler
 from src.core.logger.run_context import get_run_hash
 import logging
 import os
@@ -50,13 +49,9 @@ class StandardLogger(ILogger):
 
         self.logger.addHandler(fileHandler)
 
-        telegram_token = os.getenv("TELEGRAM_BOT_TOKEN")
-        telegram_chat_id = os.getenv("TELEGRAM_CHAT_ID")
-        if telegram_token and telegram_chat_id:
-            telegramHandler = TelegramHandler(token=telegram_token, chat_id=telegram_chat_id)
-            telegramHandler.setLevel(logging.ERROR)
-            telegramHandler.setFormatter(logging.Formatter('%(message)s'))
-            self.logger.addHandler(telegramHandler)
+        # Errors are reported in batch by the error_check script (run via cron),
+        # which parses the log file above — not pushed inline per ERROR record.
+        # This keeps Telegram free of per-line spam and centralizes the summary.
 
     def create_log_directory(self):
         now = datetime.now()

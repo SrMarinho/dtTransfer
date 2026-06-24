@@ -1,2 +1,2 @@
-SELECT id, name, created_at
+SELECT id, nome, criado_em
 FROM sample

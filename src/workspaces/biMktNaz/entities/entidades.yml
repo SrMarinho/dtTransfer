@@ -1,0 +1,14 @@
+$schema: ../../../../schemas/entity.json
+name: entidades
+target_table: entidades
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_entidades.sql
+columns:
+  - entidade
+  - nome
+  - nome_fantasia
+  - inscricao_federal
+  - tipo
+  - ativo

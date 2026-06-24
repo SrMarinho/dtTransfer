@@ -1,6 +1,6 @@
-# Creating a Workspace
+# Criar um workspace
 
-A workspace is an isolated ETL pipeline unit: target DB, sources, entities, migrations.
+Workspace = unidade isolada de pipeline ETL: target DB, sources, entities, migrations.
 
 ## Scaffold
 

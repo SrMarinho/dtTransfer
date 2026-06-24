@@ -1,0 +1,10 @@
+$schema: ../../../../schemas/entity.json
+name: tipos_operacoes
+target_table: tipos_operacoes
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_tipos_operacoes.sql
+columns:
+  - tipo_operacao
+  - descricao

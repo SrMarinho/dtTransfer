@@ -1,0 +1,13 @@
+$schema: ../../../../schemas/entity.json
+name: grupos_economicos_entidades_marcas
+target_table: grupos_economicos_entidades_marcas
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_grupos_economicos_entidades_marcas.sql
+columns:
+  - marca
+  - grupo_economico
+  - entidade
+  - descricao
+  - estado

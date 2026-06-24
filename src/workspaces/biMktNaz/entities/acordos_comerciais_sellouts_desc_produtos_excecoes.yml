@@ -1,0 +1,18 @@
+$schema: ../../../../schemas/entity.json
+name: acordos_comerciais_sellouts_desc_produtos_excecoes
+target_table: acordos_comerciais_sellouts_desc_produtos_excecoes
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_acordos_comerciais_sellouts_desc_produtos_excecoes.sql
+columns:
+  - acordo_comercial_sellout_desconto_produto_excecao
+  - formulario_origem
+  - tab_master_origem
+  - reg_master_origem
+  - reg_log_inclusao
+  - acordo_comercial
+  - produto
+  - desconto
+  - margem
+  - icms_origem

@@ -34,7 +34,11 @@ def _send_chunk(token: str, chat_id: str, text: str, parse_mode: str = "") -> No
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    urllib.request.urlopen(req, timeout=10)
+    try:
+        urllib.request.urlopen(req, timeout=10)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Telegram API {e.code}: {body}") from e
 
 
 class TelegramHandler(logging.Handler):
