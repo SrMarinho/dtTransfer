@@ -1,133 +1,162 @@
-# Architecture
+# Arquitetura Modular
 
-## Directory Structure
+## Estrutura de Diretórios
 
 ```
 /
-├── run.py                              # CLI entry point
-├── pyproject.toml                      # Python package config
-├── pytest.ini                          # Test config
-├── requirements.txt                    # Dependencies
-├── .env / .env.example                 # Credentials
+├── run.py                              # Ponto de entrada CLI
+├── pyproject.toml                      # Config do pacote Python
+├── pytest.ini                          # Config de testes
+├── requirements.txt                    # Dependências
+├── .env / .env.example                 # Credenciais
+├── .vscode/settings.json               # YAML schemas (autocomplete)
 │
-├── orchestration/                      # Dagster orchestration
+├── orchestration/                      # ★ NOVO: Orquestração Dagster
+│   ├── __init__.py
 │   ├── definitions.py                  # Entry point Definitions
 │   ├── _runner.py                      # Subprocess → run.py CLI
-│   ├── _config.py                      # Process params per entity
-│   ├── _assets.py                      # Dynamic assets from EntityRegistry
-│   ├── _schedules.py                   # Cron schedules
+│   ├── _config.py                      # TABLE_PARAMS, VARIANTS, AC_TABLES
+│   ├── _assets.py                      # 189 assets dinâmicos do EntityRegistry
+│   ├── _schedules.py                   # 27 schedules traduzidos do crontab
 │   └── _sensors.py                     # Health check
 │
-├── schemas/                            # JSON Schemas for YAMLs
-│   ├── workspace.json                  # Validates workspace.yml
-│   └── entity.json                     # Validates entities/*.yml
+├── schemas/                            # ★ NOVO: JSON Schemas para YAMLs
+│   ├── workspace.json                  # Valida workspace.yml
+│   └── entity.json                     # Valida entities/*.yml
 │
-├── dagster.yaml                        # Dagster config
-├── workspace.yaml                      # Dagster workspace file
+├── dagster.yaml                        # Config Dagster (concorrência, retenção)
+├── workspace.yaml                       # Dagster workspace file
 │
 ├── src/
-│   ├── core/                           # Shared infrastructure
-│   │   ├── entity.py                   # Base Entity class + filter_columns()
-│   │   ├── databases/                  # Database connections
-│   │   │   ├── connections/            # Drivers: Postgres, SQL Server, Oracle, SQLite
-│   │   │   └── generic.py / fake_database.py
+│   ├── core/                           # Infraestrutura compartilhada (legacy)
+│   │   ├── entity.py                   # Classe base Entity + filter_columns()
+│   │   ├── databases/                  # Conexões com bancos de dados
+│   │   │   ├── connections/            # Drivers: Postgres, SQL Server, Oracle
+│   │   │   ├── generic.py              # GenericDatabase (driver-agnóstico)
+│   │   │   ├── fake_database.py        # Stub para testes
+│   │   │   └── {biMktNaz,biSenior,...}.py
 │   │   └── logger/                     # Logging (standard, Telegram, run_context)
 │   │
-│   ├── engine/                         # Public API + modern engine
+│   ├── engine/                         # API pública + engine moderna
+│   │   ├── __init__.py                 # Facade lazy: Entity, Workspace, Process
 │   │   ├── entity.py / workspace.py / process.py / driver.py / registry.py
-│   │   ├── bootstrap.py / scaffold.py
-│   │   ├── workspace/                  # Loader, registry, migrations, yaml_entity
-│   │   └── drivers/                    # postgres, sqlserver, oracle, sqlite, fake
+│   │   ├── bootstrap.py
+│   │   ├── scaffold.py                 # workspace new / entity new
+│   │   ├── drivers/                    # postgres, sqlserver, oracle, sqlite, fake
+│   │   ├── processes/                  # full_query, incremental, monthly, unit
+│   │   └── workspace/                  # Loader, registry, migrations, yaml_entity
+│   │       ├── bootstrap.py / loader.py / registry.py
+│   │       ├── workspace.py            # Modelos: Workspace, ConnectionRef
+│   │       └── yaml_entity.py          # EntitySpec, YamlTable
 │   │
-│   ├── factories/                      # Factories (legacy → engine transition)
+│   ├── factories/                      # Fábricas (transição legacy → engine)
 │   │   ├── database_factory.py
-│   │   ├── entity_registry.py
+│   │   ├── entity_registry.py          # Pbs.Classe / Senior.Classe (sem colisão)
 │   │   └── process_factory.py
 │   │
-│   ├── interfaces/                     # CLI + Telegram Bot
+│   ├── interfaces/                     # CLI + Bot Telegram
 │   │   ├── cli/                        # Typer CLI
+│   │   │   ├── groups/{workspace,entity,logs}.py
+│   │   │   └── commands/{load,migrate}.py
 │   │   └── bot/                        # Telegram (auth, jobs, poll, runner)
 │   │
-│   ├── workspaces/                     # Workspace definitions
-│   │   ├── example/                    # YAML + SQLite demo
-│   │   └── ...                         # User-defined workspaces
+│   ├── systems/                        # Entidades LEGACY
+│   │   ├── pbs/entities/ + sqls/       # ~152 entidades (fonte SQL Server)
+│   │   └── senior/entities/ + sqls/    # ~61 entidades (fonte Oracle)
 │   │
-│   └── processes/                      # Process implementations
-│       ├── full_query.py
-│       ├── incremental.py
-│       ├── monthly.py
-│       └── unit.py
+│   ├── workspaces/                     # Definições de workspace
+│   │   ├── biMktNaz/ (Python adapter)
+│   │   ├── biSenior/ (Python adapter)
+│   │   ├── biNazaria/ (Python adapter)
+│   │   ├── example/ (YAML + SQLite)
+│   │   └── local1/ (YAML + Postgres dev)
+│   │
+│   └── processes/                      # Deprecated (usar src.engine.processes)
 │
-├── docs/                               # Documentation
-├── logs/                               # Rotated logs
-└── tests/                              # Tests
+├── docs/                               # Documentação
+├── logs/                               # Logs rotacionados
+└── tests/                              # Testes
     ├── unit/
     ├── integration/
     ├── e2e/
     └── bot/
 ```
 
-## Execution Flow — CLI
+## Fluxo de Execução — CLI (legado)
 
 ```
-run.py load full --table myws/customer
+run.py load full --table cliente
   └─ load.py → ModeFactory → ProcessFactory → EntityRegistry
        └─ Entity.getQuery() → SQL file
-       └─ fromDriver (source) → fetch
+       └─ fromDriver (origem) → fetch
        └─ filter_columns(table.columns, rows, cursor.description)
-       └─ toDriver (target) → bulk_insert
+       └─ toDriver (destino) → bulk_insert
 ```
 
-## Execution Flow — Dagster
+## Fluxo de Execução — Dagster (novo)
 
 ```
-dagster asset materialize --select myws__customer
+dagster asset materialize --select cliente
   └─ orchestration/definitions.py
        └─ _assets.py → build_all_assets()
-            └─ EntityRegistry.valid_tables() → dynamic assets
-            └─ _config.get_process_params() → process config
+            └─ EntityRegistry.valid_tables() → 189 assets
+            └─ TABLE_PARAMS (process, days, threads, etc.)
             └─ _runner.run_etl(context, table, **params)
-                 └─ subprocess: run.py load full --table myws/customer
+                 └─ subprocess: run.py load full --table cliente --truncate
+                      └─ (mesmo fluxo legado acima)
 ```
 
 ## filter_columns
 
-`columns` in YAML acts as a filter + optional ordering:
+`columns` no YAML vira filtro + ordenação opcional:
 
 ```yaml
+# Entity retorna 5 colunas, mas só quero 2 na ordem que escolher
 columns:
-  - name
-  - id
+  - nome_fantasia
+  - codigo_cliente
 ```
 
-If omitted, all columns from `cursor.description` are used. Implemented as `src.core.entity.filter_columns()` and called in all 4 process types.
+Se omitido, usa todas colunas do `cursor.description`. Implementado como função standalone `src.core.entity.filter_columns()` e chamada nos 4 processos (FullQuery, Incremental, Monthly, Unit).
 
-## Entity Resolution
+## Mapeamento de Entidades
 
-Entity keys use the `<workspace>/<name>` namespace format:
+`EntityRegistry._entities` usa namespace explícito `Pbs.` / `Senior.`:
 
 ```
-'example/sample'     → SQLite (example workspace)
-'myws/product'       → User-defined
+'cliente'                   → Pbs.Cliente (SQL Server)
+'acompanhamento_solicitacoes_compras' → Senior.AcompanhamentoSolicitacoesCompras (Oracle)
+'biSenior/titulos_receber' → Senior.TitulosReceber
+'biMktNaz/nota_fiscal'     → Pbs.NotaFiscal
+'biNazaria/produtos'       → Pbs.Produtos
 ```
 
-No namespace collisions between workspaces.
+Não há colisão de nomes entre os dois sistemas.
+
+## Resolução de SQL
+
+`Entity.getQuery()` resolve o caminho do SQL baseado no `fromDB` via `_SYSTEM_MAP`:
+
+| fromDB          | Pasta    | Caminho do SQL                              |
+|-----------------|----------|---------------------------------------------|
+| PBSNAZARIADADOS | `pbs`    | src/systems/pbs/sqls/consulta_{name}.sql    |
+| SENIOR          | `senior` | src/systems/senior/sqls/consulta_{name}.sql |
 
 ## Workspace.enabled
 
-Workspaces can be disabled without removal:
+Workspace pode ser desligado sem remover:
 
 ```yaml
 # src/workspaces/local1/workspace.yml
-enabled: false   # loader ignores, migrations not found, entities not registered
+enabled: false   # loader ignora, migrate não acha, entities não registram
 ```
 
-Default `true`. Omission = enabled.
+Default `true`. Omissão = ativado.
 
-## Conventions
+## Convenções
 
-- **Imports**: Absolute from `src.` (e.g. `from src.core.entity import Entity`)
-- **Entities**: Extend `Entity`, define `fromDB`, `toDB`, `name`, `columns`
-- **Processes**: Extend `Process`, implement `run()`
-- **Tests**: `unit/` isolated, `integration/` with real DB, `e2e/` full pipeline
-- **YAML Schema**: Every new `.yml` should have `$schema` pointing to `schemas/*.json`
+- **Imports**: Caminho absoluto a partir de `src.` (ex: `from src.core.entity import Entity`)
+- **Entidades**: Herdam de `Entity`, definem `fromDB`, `toDB`, `name`, `columns`
+- **Processos**: Herdam de `Process`, implementam `run()`
+- **Testes**: `unit/` isolados, `integration/` com banco real, `e2e/` pipeline completo
+- **Schema YAML**: Todo `.yml` novo deve ter `$schema` apontando para `schemas/*.json`

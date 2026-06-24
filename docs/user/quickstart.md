@@ -1,53 +1,53 @@
-# Quickstart — 5 minutes
+# Quickstart — 5 minutos
 
-From clone to first `load` running.
+Da clonagem ao primeiro `load` rodando.
 
 ## 1. Setup
 
 ```bash
-git clone <url> && cd <project>
+git clone <url> && cd biMktNaz
 python -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
-cp .env.example .env  # edit credentials (or just DB_EXAMPLE_SQLITE_* for SQLite)
+cp .env.example .env  # preencher credenciais (ou só DB_MEUWS_DATABASE para SQLite)
 ```
 
-## 2. Create a workspace
+## 2. Criar workspace
 
 ```bash
-python run.py workspace new myws --driver sqlite --env-prefix DB_MYWS
+python run.py workspace new meuws --driver sqlite --env-prefix DB_MEUWS
 ```
 
-Creates `src/workspaces/myws/` with:
+Cria `src/workspaces/meuws/` com:
 
 ```
 workspace.yml          # metadata
-entities/              # 1 YAML per entity
-sqls/                  # SQL queries
+entities/              # 1 YAML por entidade
+sqls/                  # queries SQL
 migrations/            # Alembic
 ```
 
-## 3. Create an entity
+## 3. Criar entity
 
 ```bash
-python run.py entity new myws/product --process full
+python run.py entity new meuws/produto --process full
 ```
 
-Edit `src/workspaces/myws/entities/product.yml` (adjust `columns:`) and `src/workspaces/myws/sqls/consulta_product.sql` (your extraction query).
+Edite `src/workspaces/meuws/entities/produto.yml` ajustando `columns:` e `src/workspaces/meuws/sqls/consulta_produto.sql` com sua query.
 
-## 4. Run migration
+## 4. Rodar migration
 
-Create the table via Alembic:
+Crie tabela em `migrations/versions/`:
 
 ```bash
-python run.py migrate create -w myws -m "create product"
-# edit the generated file in src/workspaces/myws/migrations/versions/
-python run.py migrate upgrade -w myws
+python run.py migrate create -w meuws -m "create produto"
+# edita o arquivo gerado em src/workspaces/meuws/migrations/versions/
+python run.py migrate upgrade -w meuws
 ```
 
-## 5. Execute load
+## 5. Executar load
 
 ```bash
-python run.py load full --table myws/product --truncate
+python run.py load full --table meuws/produto --truncate
 ```
 
-Done. Next: [workspaces.md](workspaces.md) for YAML details, [migrations.md](migrations.md) for Alembic.
+Pronto. Próximo: [workspaces.md](workspaces.md) para detalhes do YAML, [migrations.md](migrations.md) para Alembic.

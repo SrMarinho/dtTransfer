@@ -1,13 +1,22 @@
-dagster==1.9.*
-dagster-webserver==1.9.*
-alembic==1.16.5
+# Core (required) — legacy + new engine base path. Runs on Python 3.9.12.
 cffi==2.0.0
 cryptography==46.0.7
 oracledb==1.2.2
 psycopg2-binary==2.9.10
-pyodbc==5.1.0
-python-dotenv==1.0.1
-python-dateutil==2.9.0.post0
-typer==0.15.2
-pyyaml==6.0.2
+pycparser==2.23
 pydantic==2.9.2
+pymssql==2.3.13
+pyodbc==5.1.0
+python-dateutil==2.9.0.post0
+python-dotenv==1.0.1
+pyyaml==6.0.2
+typer==0.15.2
+
+# Fast path (optional) — ConnectorX + ADBC + Arrow.
+# New engine falls back to pymssql/pyodbc + psycopg2 if these are absent.
+# Heavy Rust/native wheels; if install fails on the server, comment these out
+# and the pipeline still runs via the legacy driver path.
+adbc-driver-postgresql==1.8.0
+adbc-driver-sqlite==1.8.0
+connectorx==0.3.3
+pyarrow==21.0.0

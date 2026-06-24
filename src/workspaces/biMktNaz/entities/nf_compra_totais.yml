@@ -1,0 +1,14 @@
+$schema: ../../../../schemas/entity.json
+name: nf_compra_totais
+target_table: nf_compra_totais
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_nf_compra_totais.sql
+columns:
+  - nf_compra_total
+  - nf_compra
+  - total_produtos
+  - total_geral
+  - total_descontos
+  - total_nf

@@ -35,16 +35,16 @@ process_type: {process}
 sql_file: consulta_{name}.sql
 columns:
   - id
-  - name
+  - nome
 """
 
 
 _SQL_TEMPLATE = """\
--- Extraction for entity {name}
--- Use REPLACE_START_DATE / REPLACE_END_DATE for incremental queries.
+-- Extração para a entidade {name}
+-- Use REPLACE_START_DATE / REPLACE_END_DATE para incremental.
 SELECT
     id,
-    name
+    nome
 FROM {name}
 WHERE 1=1
 """

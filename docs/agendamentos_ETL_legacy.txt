@@ -1,0 +1,326 @@
+#
+# For details see man 4 crontabs
+#
+# Example of job definition:
+# .---------------- minute (0 - 59)
+# |  .------------- hour (0 - 23)
+# |  |  .---------- day of month (1 - 31)
+# |  |  |  .------- month (1 - 12) OR jan,feb,mar,apr ...
+# |  |  |  |  .---- day of week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat
+# |  |  |  |  |
+# *  *  *  *  * user-name  command to be executed
+
+CRON_TZ=America/Fortaleza
+
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table cliente +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table cliente_vendedor +truncate True
+0  5,12  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table campanhas +truncate True
+0  5,12  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table campanhas_empresas +truncate True
+0  5,12  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table campanhas_participantes +truncate True
+0  0-7/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table venda +days 10 +threads 10 && source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table notas_canceladas +days 10 +threads 10
+30  1-7/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table venda +days 10 +threads 10 && source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table notas_canceladas +days 10 +threads 10
+30  7-23/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table venda +days 1 +currentDay True && source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table notas_canceladas +days 1 +currentDay True
+0  9-23/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table venda +days 1 +currentDay True && source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table notas_canceladas +days 1 +currentDay True
+0  6  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table nf_compra +truncate True
+0  6  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table nf_compra_produtos +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table pedidos_compras_produtos +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table recebimentos_volumes +days 10
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table recebimentos_volumes_nf +months 4
+#0  0-23/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table pedidos_vendas +days 11 +currentDay True
+#30  1-23/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table pedidos_vendas +days 11 +currentDay True
+0  *  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table produtos_endereco +truncate True
+#0  */4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table wms_follow_tempos_checkout +truncate True
+#0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table wms_follow_separacoes_data_tipo_produtos +truncate True
+#0  12  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table wms_follow_separacoes_data_tipo_produtos +truncate True
+0  3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_sellin_rateio --truncate
+0  3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table vendas_boletos +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_marcas +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes_clientes +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes_descontos +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes_marcas +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes_ols +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes_produtos +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table configuracoes_ol_excecoes_unidades +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table grupos_clientes +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table identificadores +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table tipos_acoes_descontos_ol +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table vans_projetos +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process regular +table clientes_redes +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table grupos_tributarios_entrada +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table grupos_tributarios_entrada_parametros +truncate True
+0  */12  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table produto +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table grupos_tributarios +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table grupos_tributarios_parametros +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table grupos_compras +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table vendas_imagem +months 6
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table metas_vendas +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table metas_vendas_empresas +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table metas_vendas_vendedores +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table laboratorios +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table vendedores_procfit +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table fretes_pagar_periodo_analitico +days 1
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos_empresas +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos_grupos +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos_importacoes +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos_marcas +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos_produtos +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fornecedores_descontos_secoes +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table vendas_feira +truncate True
+#0  0-23/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table pedidos_vendas_produtos +days 10 +currentDay True +truncate True
+#30  1-23/3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table pedidos_vendas_produtos +days 10 +currentDay True +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table gerentes_vendas_procfit +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table supervisores_vendas_procfit +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table produto_curva +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table temp_grupo_prod +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table pedidos_compras +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table pedidos_compras_encerramento +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table pedidos_compras_encerramento_produtos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table aprovacoes_receb_volumes +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table paletes_alocacoes +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_pedidos_vendas +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_pedidos_vendas_clientes +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_pedidos_vendas_grupos_produtos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_pedidos_vendas_produtos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_pedidos_vendas_uf +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table condicoes_pagamento +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table apontadores +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table apontadores_tipos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table apontadores_produtos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table nf_compra_devolucoes +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table nf_compra_devolucoes_produtos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table nf_faturamento_produtos_lote_validade +days 10
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table pp_ops +days 31 +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table base_segregado +days 1 +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table vendas_parcelas +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table gerentes_vendas_procfit  +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_clientes +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_codigos_divisoes +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_empresas +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_municipios +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_supervisores +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_uf +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table restricoes_divisoes_fabricantes_vendedores +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biMktNaz/nota_fiscal +days 11 +currentDay True
+
+# Agendamento biMktNaz
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biNazaria/produtos +truncate True
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biNazaria/curva
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biNazaria/estoque_minimo
+0 2 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biNazaria/demanda
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_empresas --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_fechamentos_ciclos --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_formas_pagamentos --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_marcas --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordo_comercial_status --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comeciais_sellout_ol --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_sellouts_ol_produtos --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_sellouts_desc_produtos_excecoes --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_sellouts_produtos_fabricas --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py load full --table biMktNaz/acordos_comerciais_sellin_rateio --truncate
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes_acordos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes_ciclos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes_parcelas +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes_produtos +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes_totais +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellout_apuracoes_valores +truncate True
+0 1 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/pedidos_vendas_validacoes_produtos +truncate True
+0 4 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/pedidos_vendas_validacoes_produtos_historicos +truncate True
+0 4 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/motivos_validacoes_pedidos_vendas +truncate True
+30 4 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/produtos_parametros_empresas +truncate True
+30 4 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/produtos_vendas +truncate True
+30 4 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_precos_empresas +truncate True
+15 4 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/vw_produtos_precos_descontos_compras_produto_empresa_precificac +truncate True
+15 1 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_economicos +truncate True
+# AC, Aprovações e Apurações - 00h, 10h, 13h, 16h
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas_notas_debitos +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_saldo +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_transacoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_manuais +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_saldo +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_transacoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_antecipacoes_icms +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_sellin_bonificados +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/desconto_adicional_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/estoques_excedentes_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_economicos_contas +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_economicos_entidades_marcas +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_acordos_comerciais +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_creditos +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/objetos_controle +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebaixas_apuracoes_ciclos +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebate_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/remanejamentos_cds_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_avulsos_apuracoes +truncate True
+0 0 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/tipos_acordo_comercial +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas_notas_debitos +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_saldo +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_transacoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_manuais +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_saldo +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_transacoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_antecipacoes_icms +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_sellin_bonificados +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/desconto_adicional_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/estoques_excedentes_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_economicos_contas +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_acordos_comerciais +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_creditos +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/objetos_controle +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebaixas_apuracoes_ciclos +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebate_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/remanejamentos_cds_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_avulsos_apuracoes +truncate True
+0 10 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/tipos_acordo_comercial +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas_notas_debitos +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_saldo +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_transacoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_manuais +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_saldo +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_transacoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_antecipacoes_icms +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_sellin_bonificados +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/desconto_adicional_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/estoques_excedentes_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_economicos_contas +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_acordos_comerciais +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_creditos +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/objetos_controle +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebaixas_apuracoes_ciclos +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebate_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/remanejamentos_cds_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_avulsos_apuracoes +truncate True
+0 13 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/tipos_acordo_comercial +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_encontros_contas_notas_debitos +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_saldo +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_provisoes_receber_transacoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_manuais +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_saldo +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/ac_recebimentos_transacoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/aprovacoes_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_antecipacoes_icms +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/apuracoes_sellin_bonificados +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/desconto_adicional_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/estoques_excedentes_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/grupos_economicos_contas +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_acordos_comerciais +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/modalidades_creditos +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/objetos_controle +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebaixas_apuracoes_ciclos +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/rebate_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/remanejamentos_cds_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/sellin_avulsos_apuracoes +truncate True
+0 16 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/tipos_acordo_comercial +truncate True
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biMktNaz/clientes_datas +truncate True
+
+# Estoque
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 2
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 3
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 4
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 5
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 6
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 7
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 8
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 9
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 10
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 11
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 13
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 14
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 15
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 16
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 17
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 18
+0 3 * * * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process perUnit +table estoque +unit 19
+
+
+# Agendamentos para senior
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table f_folha_visao_contabil +days 90
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table estoque_usu_consumo +days 2
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table titulos_sem_notas +days 2
+0  3  *  *  1 source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table titulos_sem_notas +days 30
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table f_titulos_com_notas_servicos +days 2
+0  3  *  *  1 source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table f_titulos_com_notas_servicos +days 30
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table f_titulos_com_notas_produtos +days 2
+0  3  *  *  1 source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table f_titulos_com_notas_produtos +days 30
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table folha_controladoria +days 2
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table plano_contas_contabeis
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table d_filiais +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table d_custos +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table d_historico_filial +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table d_eventos +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table f_mapear_contas_lanc_contabil +months 12
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table acompanhamento_solicitacoes_compras +days 7
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table rescisoes +days 2
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table fgts_sem_rescisoes +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table acompanhamento_solicitacoes_compras_eng_globo +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table espelho +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table f_folha_visao_dp +truncate True
+0  3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table banco_horas +truncate True
+0  3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table ajuste_ponto +truncate True
+0  3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table marcacoes_ponto +truncate True
+0  3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table acompanhamento_orcamento_compras +months 12
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table cfop_fiscal +truncate True
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table rescisoes +truncate True
+0  5  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table titulos_edocs +days 10 +currentDay True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table titulos_contas_pagar +days 732
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table conciliacao_bancaria +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table titulos_contas_receber +months 13
+0  */3  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table titulos_contas_receber_por_geracao +days 1 +currentDay True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table afastamento_colaboradores +days 30
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table razao_contabil +days 30
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table dados_colaboradores
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table demissoes +days 60
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table extratos_bancarios +days 30
+0  4  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table tempo_selecao +truncate True
+0  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table biSenior/possicao_baixo_contas_receber +months 24
+30  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biSenior/titulos_por_portador_cp_cr +days 366
+30  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biSenior/conciliacao_bancaria_completa +days 366
+30  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table biSenior/balancete_contabil +months 12
+31  1  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nMonthsAgo +table biSenior/razao_por_fornecedores +months 3
+
+# biSenior - Fluxo de Caixa - Fatos (incremental)
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biSenior/titulos_receber +days 366
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biSenior/titulos_pagar +days 366
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biSenior/notas_fiscais_saida +days 366
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +process nDaysAgo +table biSenior/notas_fiscais_entrada +days 366
+
+# biSenior - Fluxo de Caixa - Dimensões (truncate)
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/transacoes +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/clientes +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/tipos_titulo +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/filiais +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/portadores +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/carteiras_cobranca +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/grupos_empresa +truncate True
+0  2  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python run.py --params +table biSenior/fornecedores +truncate True
+
+# Telegram — verificação de erros nos logs
+*/30  *  *  *  * source ~/.bashrc && cd /opt/nzretlconnect/biMktNaz && /opt/nzretlconnect/biMktNaz/bimktnaz/bin/python bot/error_check.py

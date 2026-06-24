@@ -1,0 +1,23 @@
+SELECT
+    CODEMP AS cod_empresa,
+    CODFIL AS cod_filial,
+    CODFOR AS cod_fornecedor,
+    CODTNS AS cod_transacao,
+    CODTPT AS cod_tipo_titulo,
+    NUMNFC AS num_nota_fiscal,
+    NUMTIT AS num_titulo,
+    DATEMI AS data_emissao,
+    VCTORI AS vencimento_original,
+    DATPPT AS data_provavel_pagamento,
+    ULTPGT AS ultimo_pagamento,
+    CODPOR AS cod_portador,
+    CODCRT AS cod_carteira,
+    NUMCTR AS num_contrato,
+    SITTIT AS situacao_titulo,
+    VLRORI AS valor_original,
+    VLRABE AS valor_aberto,
+    PERMUL AS perc_multa,
+    PERJRS AS perc_juros,
+    TIPJRS AS tipo_juros,
+    VLRDSC AS valor_desconto
+FROM SAPIENS_PROD.E501TCP

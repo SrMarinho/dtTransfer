@@ -90,7 +90,7 @@ class Entity:
         try:
             conn = self.toDriver.connection()
             cursor = conn.cursor()
-            cursor.execute(f"DELETE FROM {self.name}")
+            cursor.execute(f"TRUNCATE TABLE {self.name}")
             conn.commit()
             cursor.close()
             conn.close()

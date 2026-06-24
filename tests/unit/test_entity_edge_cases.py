@@ -44,7 +44,7 @@ def test_exists_table_returns_false_on_error():
     assert ent.existsTable() is False
 
 
-def test_truncate_executes_delete():
+def test_truncate_executes_truncate():
     ent = _ConcreteEntity({})
     fake_conn = MagicMock()
     fake_cursor = MagicMock()
@@ -54,7 +54,7 @@ def test_truncate_executes_delete():
     _with_driver(ent, driver)
 
     ent.truncate()
-    fake_cursor.execute.assert_called_once_with('DELETE FROM test_ent')
+    fake_cursor.execute.assert_called_once_with('TRUNCATE TABLE test_ent')
     fake_conn.commit.assert_called_once()
 
 

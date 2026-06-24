@@ -1,0 +1,15 @@
+$schema: ../../../../schemas/entity.json
+name: pedidos_compras_parcelas
+target_table: pedidos_compras_parcelas
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_pedidos_compras_parcelas.sql
+columns:
+  - pedido_compra_parcela
+  - pedido_compra
+  - dias
+  - vencimento
+  - percentual
+  - valor
+  - parcela

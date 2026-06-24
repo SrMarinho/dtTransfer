@@ -1,11 +1,34 @@
+import re
+
 import pytest
 from typer.testing import CliRunner
 from run import app
 
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+class _StrippedResult:
+    """Wraps a Click result, exposing ANSI-free output so substring asserts
+    on Rich-formatted help/error text are stable."""
+
+    def __init__(self, result):
+        self._result = result
+        self.exit_code = result.exit_code
+        self.exception = result.exception
+        self.output = _ANSI_RE.sub("", result.output)
+
+
+class _StrippingRunner:
+    def __init__(self):
+        self._runner = CliRunner()
+
+    def invoke(self, *args, **kwargs):
+        return _StrippedResult(self._runner.invoke(*args, **kwargs))
+
 
 @pytest.fixture
 def runner():
-    return CliRunner()
+    return _StrippingRunner()
 
 
 class TestLoadCommands:

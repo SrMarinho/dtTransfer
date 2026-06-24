@@ -1,0 +1,21 @@
+from legacy.config.logger.logging import logger
+from legacy.entities.queryable import Queryable
+from legacy.factories.database_factory import Database 
+
+class GerentesVendasProcfit(Queryable):
+    def __init__(self, params):
+        self.params = params
+        self.fromDB = Database.PBSNAZARIADADOS
+        self.toDB = Database.BIMKTNAZ
+        self.name = 'gerentes_vendas_procfit'
+        self.columns = [
+            'codigo_gerente',
+            'nome_gerente',
+        ]
+    
+    def getQuery(self) -> str:
+        try:
+            with open('sqls/consulta_gerentes_vendas_procfit.sql', 'r') as file:
+                return file.read()
+        except Exception as e:
+            raise e

@@ -1,0 +1,13 @@
+$schema: ../../../../schemas/entity.json
+name: operacoes_fiscais
+target_table: operacoes_fiscais
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_operacoes_fiscais.sql
+columns:
+  - operacao_fiscal
+  - descricao
+  - tipo_operacao
+  - cfop_interna
+  - recebimento

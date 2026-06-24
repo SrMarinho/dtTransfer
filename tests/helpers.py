@@ -10,12 +10,8 @@ def limit_query(sql: str, n: int, driver: str) -> str:
         return f"SET ROWCOUNT {n};\n{clean}\nSET ROWCOUNT 0;"
 
     if driver == "oracle":
-        if re.search(r"^\s*SELECT\b", clean, re.IGNORECASE):
-            return f"SELECT * FROM ({clean}) WHERE ROWNUM <= {n}"
-        raise ValueError(
-            "Oracle limit nao suportado para queries nao-SELECT. "
-            "Use um SQL que comeca com SELECT."
-        )
+        # Return as-is — row limiting done via cursor.fetchmany in the caller
+        return sql
 
     if driver in ("postgres", "pgsql"):
         if re.search(r"^\s*SELECT\b", clean, re.IGNORECASE):

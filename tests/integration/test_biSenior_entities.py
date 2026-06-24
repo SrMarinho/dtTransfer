@@ -1,7 +1,12 @@
 """Integration tests: query execution for all biSenior entities."""
 
 import pytest
-from tests.conftest import entities_by_workspace, assert_query_returns, assert_target_table_exists
+from tests.conftest import (
+    entities_by_workspace,
+    assert_query_returns,
+    assert_target_table_exists,
+    assert_process_factory_instantiates,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -14,3 +19,8 @@ def test_biSenior_query_returns_rows(entity):
 @pytest.mark.parametrize("entity", entities_by_workspace("biSenior"))
 def test_biSenior_target_table_exists(entity):
     assert_target_table_exists(entity)
+
+
+@pytest.mark.parametrize("entity", entities_by_workspace("biSenior"))
+def test_biSenior_process_factory_instantiates(entity):
+    assert_process_factory_instantiates(entity)

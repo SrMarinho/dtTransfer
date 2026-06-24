@@ -1,0 +1,16 @@
+$schema: ../../../../schemas/entity.json
+name: nf_compra_parcelas
+target_table: nf_compra_parcelas
+source: PbsNazariaDados
+target: biMktNaz
+process_type: full
+sql_file: consulta_nf_compra_parcelas.sql
+columns:
+  - nf_compra_parcela
+  - nf_compra
+  - dias
+  - vencimento
+  - percentual
+  - valor
+  - titulo
+  - entidade

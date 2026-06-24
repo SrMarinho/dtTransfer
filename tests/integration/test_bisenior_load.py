@@ -26,6 +26,8 @@ def _row_count(table_name: str) -> int:
     "biSenior/portadores",
     "biSenior/tipos_titulo",
     "biSenior/fornecedores",
+    "biSenior/clientes",
+    "biSenior/transacoes",
 ])
 def test_full_load_truncate(table):
     ProcessFactory.getInstance("full", {"table": table, "truncate": True}).run()
@@ -33,7 +35,13 @@ def test_full_load_truncate(table):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(reason="ORA-01841: dado com ano inválido na origem Senior", strict=False)
+@pytest.mark.skip(
+    reason="titulos_receber carrega apenas incremental. Full estoura ORA-01841: "
+    "datas corrompidas (ano inválido) em DATEMI/DATPPT/ULTPGT de titulos antigos "
+    "na origem Senior; qualquer operacao server-side na data ruim levanta o erro. "
+    "O filtro incremental por VCTORI exclui essas linhas. Rodar full so loga erro "
+    "no Telegram do homolog sem valor operacional."
+)
 def test_full_load_titulos_receber():
     ProcessFactory.getInstance("full", {"table": "biSenior/titulos_receber", "truncate": True}).run()
     assert _row_count("biSenior/titulos_receber") >= 0
@@ -45,8 +53,6 @@ def test_full_load_titulos_receber():
 
 @pytest.mark.integration
 @pytest.mark.parametrize("table,days", [
-    ("biSenior/clientes", 7),
-    ("biSenior/transacoes", 7),
     ("biSenior/notas_fiscais_saida", 30),
     ("biSenior/titulos_pagar", 7),
     ("biSenior/titulos_receber", 7),

@@ -1,37 +1,42 @@
-# Deployment & Scheduling
+# Deployment & Agendamentos
 
-## Production Deploy
+## Deploy em Produção
 
 ```bash
-cd /opt/myapp
+cd /opt/nzretlconnect/biMktNaz
 git pull origin main
-source .venv/bin/activate
+source bimktnaz/bin/activate
 pip install -r requirements.txt
 
-# Apply pending migrations
-python run.py migrate upgrade -w myws
+# Aplicar migrations pendentes
+python run.py migrate upgrade -w biMktNaz
+python run.py migrate upgrade -w biSenior
+python run.py migrate upgrade -w biNazaria
 
-# Validate connections
+# Validar conexões
 python run.py workspace validate
 ```
 
-## Dagster (Orchestrator)
+---
+
+## Dagster (novo orquestrador)
 
 ### Systemd services
 
 ```ini
 # /etc/systemd/system/dagster-daemon.service
 [Unit]
-Description=Dagster Daemon — ETL
+Description=Dagster Daemon — DataReplicator ETL
 After=network.target
 
 [Service]
-User=myuser
-WorkingDirectory=/opt/myapp
-Environment=DAGSTER_HOME=/opt/myapp/.local/dagster
+User=nzretlconnect
+WorkingDirectory=/opt/nzretlconnect/biMktNaz
+Environment=DAGSTER_HOME=/opt/nzretlconnect/biMktNaz/.local/dagster
+Environment=LD_LIBRARY_PATH=/opt/oracle/instantclient_21_12
 Environment=TZ=America/Fortaleza
-EnvironmentFile=/opt/myapp/.env
-ExecStart=/opt/myapp/.venv/bin/dagster-daemon run -w workspace.yaml
+EnvironmentFile=/opt/nzretlconnect/biMktNaz/.env
+ExecStart=/opt/nzretlconnect/biMktNaz/bimktnaz/bin/dagster-daemon run -w workspace.yaml
 Restart=on-failure
 RestartSec=15
 
@@ -40,91 +45,105 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl enable dagster-daemon
 sudo systemctl start dagster-daemon
+sudo systemctl start dagster-webserver   # opcional (apenas UI)
 ```
 
-### Full deploy with Dagster
+### Deploy completo com Dagster
 
 ```bash
 git pull origin main
 pip install -r requirements.txt
-python run.py migrate upgrade -w myws
-sudo systemctl restart dagster-daemon
+python run.py migrate upgrade -w biMktNaz
+sudo systemctl restart dagster-daemon dagster-webserver
+# Verificar: dagster definitions validate -f orchestration/definitions.py
 ```
 
-## Scheduling (crontab)
+→ [Plano de migração completo](docs/plans/orchestrator-dagster.md)
+
+---
+
+## Agendamentos (crontab — legado)
+
+Agendamentos completos em `docs/agendamentos_ETL.txt`. Timezone: `America/Fortaleza`.
 
 ```cron
 CRON_TZ=America/Fortaleza
-APP=/opt/myapp
-PY=$APP/.venv/bin/python
+APP=/opt/nzretlconnect/biMktNaz
+PY=$APP/bimktnaz/bin/python
 
-# Dimensions — daily
-0 5 * * * cd $APP && $PY run.py load full --table myws/product --truncate
+# Dimensões — 5h
+0 5 * * * source ~/.bashrc && cd $APP && $PY run.py load full --table cliente --truncate
 
-# Transactional — every 3h
-0 0-7/3 * * * cd $APP && $PY run.py load incremental --table myws/sales --days 10 --threads 10
+# Transacional — a cada 3h
+0 0-7/3 * * * source ~/.bashrc && cd $APP && $PY run.py load incremental --table venda --days 10 --threads 10
 
-# Monthly history
-0 1 * * * cd $APP && $PY run.py load monthly --table myws/receivables --months 13
+# Histórico mensal — 1h
+0 1 * * * source ~/.bashrc && cd $APP && $PY run.py load monthly --table titulos_contas_receber --months 13
 
-# Monitoring — every 30 min
-*/30 * * * * cd $APP && $PY run.py logs errors
+# Monitoramento — a cada 30 min
+*/30 * * * * source ~/.bashrc && cd $APP && $PY run.py logs errors
 ```
+
+---
 
 ## Migrations
 
-All schema changes must go through migrations — never directly on the database.
+Toda mudança de schema deve ser via migration — nunca diretamente no banco.
 
 ```bash
-# Check status
-python run.py migrate status -w myws
+# Ver estado
+python run.py migrate status -w biMktNaz
 
-# Create (auto-detect)
-python run.py migrate create -w myws --autogenerate -m "description"
+# Criar (auto-detect)
+python run.py migrate create -w biMktNaz --autogenerate -m "descricao"
 
-# Apply
-python run.py migrate upgrade -w myws
+# Aplicar
+python run.py migrate upgrade -w biMktNaz
 
-# Rollback
-python run.py migrate rollback -w myws --steps 1
+# Desfazer
+python run.py migrate rollback -w biMktNaz --steps 1
 ```
 
-## Monitoring
+---
+
+## Monitoramento
 
 ```bash
-# Live logs
-tail -f logs/$(date +%Y/%m)/$(date +%Y%m%d).log
+# Logs em tempo real
+tail -f logs/2026/04/20260430.log
 
-# Errors
+# Erros do dia
 python run.py logs errors
 
-# Recent successful runs
-grep "finalizado" logs/$(date +%Y/%m)/$(date +%Y%m%d).log | tail -10
+# Últimas execuções bem-sucedidas
+grep "finalizado" logs/2026/04/20260430.log | tail -10
 ```
 
-Errors are sent to Telegram if `TELEGRAM_BOT_TOKEN` is configured.
+Erros enviados ao Telegram se `TELEGRAM_BOT_TOKEN` configurado.
+
+---
 
 ## Troubleshooting
 
-### `.env` not loaded
+### `.env` não carregado
 
-Use `EnvironmentFile` in systemd or `source` in crontab.
+Use `EnvironmentFile` no systemd ou `source ~/.bashrc` no cron.
 
-### Dagster daemon stopped
+### Dagster daemon parou
 
 ```bash
 sudo systemctl status dagster-daemon
 journalctl -u dagster-daemon -f
+# Health check automático via cron a cada 10 min
 ```
 
-### Thread tuning
+### Tuning de threads
 
 ```bash
-# Increase if CPU is underutilized
-python run.py load incremental --table sales --days 10 --threads 15
+# Aumentar se CPU subutilizada
+python run.py load incremental --table venda --days 10 --threads 15
 
-# Decrease if DB contention
-python run.py load incremental --table sales --days 10 --threads 5
+# Diminuir se contenção no banco
+python run.py load incremental --table venda --days 10 --threads 5
 ```

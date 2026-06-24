@@ -1,0 +1,13 @@
+select
+    acordo_comercial_sellout_desconto_produto_excecao
+    ,formulario_origem
+    ,tab_master_origem
+    ,reg_master_origem
+    ,reg_log_inclusao
+    ,acordo_comercial
+    ,produto
+    ,desconto
+    ,margem
+    ,icms_origem
+from
+    acordos_comerciais_sellouts_desc_produtos_excecoes
